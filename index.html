@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tax Invoice / Maintenance Bill - ASPOWA</title>
+    <style>
+        :root {
+            --bg: #eef2f6;
+            --paper: #ffffff;
+            --ink: #0f172a;
+            --muted: #475569;
+            --border: #cbd5e1;
+            --soft: #f8fafc;
+            --header: #0f172a;
+            --accent: #f59e0b;
+            --emerald: #10b981;
+            --rose: #be123c;
+            --notes-bg: #fffbeb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 12px;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 13px;
+            font-size: 13px;
+            line-height: 1.35;
+            color: var(--ink);
+            background: var(--bg);
+        }
+
+        .invoice-shell {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        .invoice-header {
+            background: var(--header);
+            color: #ffffff;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .invoice-kicker {
+            margin: 0;
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        .invoice-title {
+            margin: 2px 0 0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 5px;
+            padding: 7px 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-gen {
+            background: var(--emerald);
+            color: #052e16;
+        }
+
+        .btn-print {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        .invoice-body {
+            padding: 14px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 9px 12px;
+            background: var(--soft);
+        }
+
+        .card-white {
+            background: var(--paper);
+        }
+
+        .section-label {
+            margin: 0 0 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .kv-row {
+            display: grid;
+            grid-template-columns: 105px 1fr;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+
+        .kv-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .kv-key {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .kv-val {
+            color: var(--ink);
+            word-break: break-word;
+        }
+
+        .kv-strong {
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            font-size: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #1e293b;
+            color: #f8fafc;
+        }
+
+        th {
+            padding: 6px 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: left;
+        }
+
+        td {
+            padding: 5px 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .totals-wrap {
+            display: flex;
+        }
+
+        .totals-box {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            text-align: right;
+            font-size: 15px;
+        }
+
+        .t-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 10px;
+        }
+
+        .t-row-soft {
+            background: var(--soft);
+        }
+
+        .t-row-grand {
+            background: #e2e8f0;
+            font-weight: 700;
+        }
+
+        .t-row-recovery {
+            background: #fff1f2;
+            color: #881337;
+            font-weight: 600;
+        }
+
+        .t-row-net {
+            background: var(--header);
+            color: #ffffff;
+            font-weight: 700;
+            padding: 7px 10px;
+        }
+
+        .t-net-val {
+            color: #fbbf24;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .t-tds {
+            color: var(--rose);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .t-input {
+            width: 110px;
+            padding: 3px 6px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            border: 1px solid #94a3b8;
+            border-radius: 4px;
+            background: #ffffff;
+            color: var(--ink);
+        }
+
+        .words-box {
+            padding: 6px 10px;
+            background: var(--soft);
+            text-align: right;
+        }
+
+        .words-label {
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .words-text {
+            margin: 2px 0 0;
+            font-weight: 600;
+        }
+
+        .summary-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+
+        .notes-box {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: var(--notes-bg);
+            text-align: left;
+        }
+
+        .notes-box ul {
+            margin: 0;
+            padding-left: 16px;
+            color: #334155;
+        }
+
+        .notes-box li {
+            margin-bottom: 2px;
+        }
+
+        .advance-box {
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            padding: 8px 12px;
+            background: var(--soft);
+            text-align: left;
+        }
+
+        .advance-field {
+            display: flex;
+        }
+
+        .advance-field input {
+            width: 100%;
+            padding: 4px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            color: var(--ink);
+            height: 30px;
+        }
+
+        .meta-input {
+            width: 100%;
+            padding: 3px 6px;
+            font-family: inherit;
+            font-size: 11px;
+            color: var(--ink);
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .meta-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: #ffffff;
+                line-height: 1.25;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .invoice-shell {
+                max-width: 100%;
+                width: 100%;
+                border: 1px solid #94a3b8;
+                border-radius: 0;
+                box-shadow: none;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .invoice-header {
+                padding: 9px 14px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .invoice-title {
+                font-size: 15px;
+            }
+
+            .invoice-body {
+                padding: 14px 20px;
+                gap: 20px;
+            }
+
+            .meta-grid {
+                gap: 6px;
+            }
+
+            .card {
+                padding: 6px 9px;
+            }
+
+            .kv-row {
+                font-size: 10px;
+                margin-bottom: 2px;
+                grid-template-columns: 92px 1fr;
+            }
+
+            th,
+            td {
+                padding: 3.5px 7px;
+                font-size: 10px;
+            }
+
+            .totals-box {
+                width: 100%;
+                font-size: 15px;
+            }
+
+            .t-row {
+                padding: 3px 8px;
+            }
+
+            .t-row-net {
+                padding: 5px 8px;
+                font-size: 11.5px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .t-row-grand,
+            .t-row-recovery,
+            thead,
+            .notes-box {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .t-input {
+                border: none;
+                padding: 0;
+                width: 80px;
+                background: transparent;
+                font-size: 10px;
+            }
+
+            .words-box {
+                padding: 4px 8px;
+            }
+
+            .words-text {
+                font-size: 10px;
+            }
+
+            .summary-stack {
+                gap: 5px;
+            }
+
+            .notes-box,
+            .advance-box {
+                padding: 6px 9px;
+            }
+
+            .notes-box ul {
+                font-size: 9.5px;
+            }
+
+            .advance-field {
+                padding: 4px 6px;
+            }
+
+            .advance-field input {
+                border: none;
+                padding: 0;
+                background: transparent;
+                font-size: 10px;
+            }
+
+            .meta-input {
+                border: none;
+                padding: 0;
+                background: transparent;
+                font-size: 10px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+    <main class="invoice-shell">
+        <header class="invoice-header">
+            <div>
+                <p class="invoice-kicker">Water &amp; Waste Management Billing</p>
+                <h1 class="invoice-title">TAX INVOICE / MAINTENANCE BILL</h1>
+            </div>
+            <div class="actions no-print">
+                <input id="monthNumber" type="number" placeholder="Month Number" value="" />
+                <button id="generateDatesBtn" type="button" class="btn btn-gen" onclick="generateInvoiceDates()">
+                    Generate Invoice Dates
+                </button>
+                <button type="button" class="btn btn-print" onclick="window.print()">
+                    Print / Save PDF
+                </button>
+            </div>
+        </header>
+
+        <div class="invoice-body">
+            <section class="meta-grid">
+                <div class="card">
+                    <h2 class="section-label">Vendor Details</h2>
+                    <div class="kv-row"><span class="kv-key">Vendor Name</span><span class="kv-val kv-strong">Satyaban
+                            Sahoo</span></div>
+                    <div class="kv-row"><span class="kv-key">Address</span><span class="kv-val">Bangalore -
+                            560108</span></div>
+                    <div class="kv-row"><span class="kv-key">PAN</span><span class="kv-val">HSEPS1495E</span></div>
+                    <div class="kv-row"><span class="kv-key">Bank Details</span><span class="kv-val">STATE BANK OF
+                            INDIA</span></div>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-label">Invoice Details</h2>
+                    <div class="kv-row">
+                        <label for="invoiceNumberInput" class="kv-key">Invoice Number</label>
+                        <input id="invoiceNumberInput" type="text" class="meta-input kv-strong" value="INV-2026-001"
+                            placeholder="e.g., INV-2026-12" />
+                    </div>
+                    <div class="kv-row">
+                        <label for="invoiceDateInput" class="kv-key">Invoice Date</label>
+                        <input id="invoiceDateInput" type="text" class="meta-input" value=""
+                            placeholder="DD.Month.YYYY" />
+                    </div>
+                    <div class="kv-row">
+                        <label for="servicePeriodInput" class="kv-key">Service Period</label>
+                        <input id="servicePeriodInput" type="text" class="meta-input" value=""
+                            placeholder="e.g., December 2026 (Monthly)" />
+                    </div>
+                    <div class="kv-row">
+                        <label for="dueDateInput" class="kv-key">Due Date</label>
+                        <input id="dueDateInput" type="text" class="meta-input" value="" placeholder="10.Month.YYYY" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card card-white">
+                <h2 class="section-label">Bill To</h2>
+                <div class="kv-row"><span class="kv-key">Client Name</span><span class="kv-val kv-strong">Anand Somu
+                        Pristine Owners Welfare Association (ASPOWA)</span></div>
+                <div class="kv-row"><span class="kv-key">Address</span><span class="kv-val">Sy. No. 25, Gollahalli
+                        Village, Anjanapura 9th Block Extension, Uttarhalli Hobli, Bengaluru – 560108, Karnataka</span>
+                </div>
+            </section>
+
+            <section class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">Sl. No.</th>
+                            <th>Description of Service</th>
+                            <th class="num" style="width: 115px;">Amount (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>STP Maintenance</td>
+                            <td class="num">₹42,230</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>WTP Maintenance</td>
+                            <td class="num">₹5,000</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Swimming Pool Maintenance</td>
+                            <td class="num">₹10,000</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>OWC Maintenance</td>
+                            <td class="num">₹10,000</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Common Area Plumbing</td>
+                            <td class="num">₹5,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="totals-wrap">
+                <div class="totals-box">
+                    <div class="t-row t-row-soft">
+                        <span>Subtotal</span>
+                        <span id="subtotalDisplay">₹72,230</span>
+                    </div>
+                    <div class="t-row">
+                        <span>Less: TDS @ 2% (on Grand Total)</span>
+                        <span id="tdsDisplay" class="t-tds">₹1,445</span>
+                    </div>
+                    <div class="t-row t-row-grand">
+                        <span>Grand Total</span>
+                        <span id="grandTotalDisplay">₹70,785</span>
+                    </div>
+                    <div class="t-row">
+                        <label for="advanceInput">Add: Advance Payment</label>
+                        <input id="advanceInput" class="t-input" type="number" min="0" step="1" value="0" />
+                    </div>
+                    <div class="t-row">
+                        <label for="recoveryInput">Less: Recovery / Other Deductions</label>
+                        <input id="recoveryInput" class="t-input" type="number" min="0" step="1" value="0" />
+                    </div>
+
+                    <div class="t-row-net t-row">
+                        <span>Net Payable</span>
+                        <span id="netPayableDisplay" class="t-net-val">₹70,785</span>
+                    </div>
+                    <div class="words-box">
+                        <span class="words-label">Amount in Words (INR)</span>
+                        <p id="netPayableWords" class="words-text">Rupees Seventy Thousand Seven Hundred Fifty-Six Only
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="summary-stack">
+                <section class="notes-box">
+                    <h4 class="section-label">Notes &amp; Reconciliation</h4>
+                    <ul>
+                        <li>Service Hours: 24 hours (as noted on the source slip).</li>
+                        <li>TDS @ 2% is calculated strictly on Grand Total; Advance Payment is added to Net Payable, and
+                            Recovery / Other Deductions are subtracted from Net Payable.</li>
+                    </ul>
+                </section>
+
+                <section class="advance-box" aria-label="Advance Summary">
+                    <h4 class="section-label">Advance Adjustment Summary</h4>
+                    <div class="advance-field">
+                        <input id="paymentInAdvanceInput" type="text" value="NA" />
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const MONTH_NAMES = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        function formatDotDate(dateObj) {
+            const day = String(dateObj.getDate()).padStart(2, "0");
+            const monthName = MONTH_NAMES[dateObj.getMonth()];
+            const year = dateObj.getFullYear();
+            return `${day}.${monthName}.${year}`;
+        }
+
+        function generateInvoiceDates(referenceDate = new Date()) {
+            const year = referenceDate.getFullYear();
+
+            const monthEntered = document.getElementById("monthNumber").value - 1;
+            const monthIndex = monthEntered > 0 ? monthEntered : referenceDate.getMonth();
+
+            const monthNumber = String(monthIndex + 1).padStart(2, "0");
+
+            const lastDayOfCurrentMonth = new Date(year, monthIndex + 1, 0);
+            const nextMonthDueDate = new Date(year, monthIndex + 1, 10);
+
+            document.getElementById("invoiceNumberInput").value = `INV-${year}-${monthNumber}`;
+            document.getElementById("invoiceDateInput").value = formatDotDate(lastDayOfCurrentMonth);
+            document.getElementById("servicePeriodInput").value = `${MONTH_NAMES[monthIndex]} ${year}`;
+            document.getElementById("dueDateInput").value = formatDotDate(nextMonthDueDate);
+        }
+
+        const GRAND_TOTAL = 72230;
+        const TDS_RATE = 0.02;
+
+        const advanceInput = document.getElementById("advanceInput");
+        const recoveryInput = document.getElementById("recoveryInput");
+
+        const tdsDisplay = document.getElementById("tdsDisplay");
+        const netPayableDisplay = document.getElementById("netPayableDisplay");
+        const netPayableWords = document.getElementById("netPayableWords");
+
+        function formatINR(num) {
+            return "₹" + Math.round(num).toLocaleString("en-IN");
+        }
+
+        function numberToIndianWords(amount) {
+            const n = Math.max(0, Math.round(amount));
+            if (n === 0) return "Zero";
+
+            const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+            const teens = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+            const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+            function twoDigits(num) {
+                if (num < 10) return ones[num];
+                if (num < 20) return teens[num - 10];
+                const t = Math.floor(num / 10);
+                const o = num % 10;
+                return tens[t] + (o ? "-" + ones[o] : "");
+            }
+
+            function threeDigits(num) {
+                const h = Math.floor(num / 100);
+                const rem = num % 100;
+                return (h ? ones[h] + " Hundred" + (rem ? " " : "") : "") + (rem ? twoDigits(rem) : "");
+            }
+
+            const parts = [];
+            const crore = Math.floor(n / 10000000);
+            const lakh = Math.floor((n % 10000000) / 100000);
+            const thousand = Math.floor((n % 100000) / 1000);
+            const rest = n % 1000;
+
+            if (crore) parts.push(twoDigits(crore) + " Crore");
+            if (lakh) parts.push(twoDigits(lakh) + " Lakh");
+            if (thousand) parts.push(twoDigits(thousand) + " Thousand");
+            if (rest) parts.push(threeDigits(rest));
+
+            return parts.join(" ");
+        }
+
+        function recalculate() {
+            const advance = Math.max(0, Number(advanceInput.value) || 0);
+            const recovery = Math.max(0, Number(recoveryInput.value) || 0);
+
+            const tds = Math.round(GRAND_TOTAL * TDS_RATE);
+            const totalRecovery = tds + recovery;
+            const netPayable = Math.max(0, GRAND_TOTAL - tds + advance - recovery);
+
+            tdsDisplay.textContent = formatINR(tds);
+            netPayableDisplay.textContent = formatINR(netPayable);
+            netPayableWords.textContent = `Rupees ${numberToIndianWords(netPayable)} Only`;
+        }
+
+        advanceInput.addEventListener("input", recalculate);
+        recoveryInput.addEventListener("input", recalculate);
+        recalculate();
+    </script>
+</body>
+
+</html>
